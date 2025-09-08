@@ -1,0 +1,116 @@
+[project]
+name = "test-lambda-1"
+version = "0.0.1"
+description = "test lambda generate"
+authors = [
+    { name = "Someone", email = "someone@livedata.com" },
+]
+readme = "README.md"
+keywords = [
+    "python-stack",
+    "python-app",
+]
+requires-python = ">=3.13,<4.0.0"
+dependencies = [
+    "aws-cdk-lib",
+    "aws-utils",
+    "cdk-utils",
+    "cdk-constants",
+    "ld-constructs[config-extension]"
+]
+
+[tool.poetry]
+requires-poetry = ">=2.1"
+packages = [
+    { include = "test_lambda_1", from = "src" },
+]
+
+[[tool.poetry.include]]
+path = "src/test_lambda_1/cdk/config/requirements.txt"
+format = [
+    "sdist",
+    "wheel",
+]
+
+# NOTE: These dependencies are the requirements for the Lambda
+[tool.poetry.group.cloud-runtime.dependencies]
+brotli-asgi = "*"
+config-extension = "*"
+python-dotenv = "*"
+fastapi-slim = ">=0.111.1"  # avoid fastapi-slim v0.0.1, which allows for starlette 0.38, which newer fastapi does not
+httpx = "*"
+mangum = "*"
+pydantic = "*"
+
+[tool.poetry.group.cloud-runtime.dependencies.aws-utils]
+extras = [
+    "authorizer",
+    "fastapi-authorizer",
+]
+version = "*"
+
+[tool.poetry.group.dev.dependencies]
+flake8 = "*"
+
+[tool.poetry.group.test.dependencies]
+boto3 = "*"
+pytest = "*"
+pytest-asyncio = "*"
+pytest-cov = "*"
+requests = "*"
+respx = "*"
+uvicorn = "*"
+
+[tool.poetry.group.test.dependencies.moto]
+extras = [
+    "cognitoidp",
+]
+version = "*"
+
+[[tool.poetry.source]]
+name = "ld"
+url = "https://livedata-601616385421.d.codeartifact.us-east-1.amazonaws.com/pypi/ld/simple/"
+priority = "primary"
+
+[tool.poetry.requires-plugins]
+poetry-plugin-export = ">=1.8"
+poetry-plugin-shell = "*"
+ld-poetry-export-group-plugin = "*"
+
+[tool.pytest.ini_options]
+addopts = [
+    "--cov=src/test_lambda_1/lambda_src/services",
+]
+testpaths = [
+    "tests/unit",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = [
+    "src/test_lambda_1/lambda_src",
+]
+filterwarnings = [
+    "error",
+]
+
+[tool.pyright]  # Pylance uses Pyright
+extraPaths = [
+    "src/test_lambda_1",
+    "src/test_lambda_1/lambda_src",
+]
+typeCheckingMode = "basic"
+include = [
+    "src",
+]
+exclude = [
+    "**/__pycache__",
+]
+
+[tool.gha.pipaudit]
+ignore-vulns = []
+
+[build-system]
+requires = [
+    "poetry-core>=2.0.0,<3.0.0",
+]
+build-backend = "poetry.core.masonry.api"

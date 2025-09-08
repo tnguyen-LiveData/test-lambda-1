@@ -1,0 +1,37 @@
+{
+  "app": "python app.py",
+  "context": {
+    "ehr-etl": {
+      "TestLambda1Stack": {
+        "apigw_log_settings": {
+          "logging_level": "INFO",
+          "log_retention": -1,
+          "data_trace_enabled": true,
+          "metrics_enabled": true,
+          "tracing_enabled": true
+        },
+        "compression": "brotli",
+        "customer": "ech",
+        "debug": true,
+        "dev_env": false,
+        "lambda_snap_start": true,
+        "overwrite_config": true,
+        "resource_server": {
+          "id": "TestLambda1ResourceServer",
+          "scopes": [
+            {
+              "entity": "version",
+              "action": "read",
+              "desc": "read the version of Test Lambda 1"
+            }
+          ]
+        },
+        "swagger_enabled": true,
+        "tz": "America/New_York",
+        "ENV_LOOKUP:UserPoolId": "ehr-shared",
+        "ENV_LOOKUP:AlbListenerArns": "ehr-shared",
+        "ENV_LOOKUP:AlbOffsetMapping": "ehr-shared"
+      }
+    }
+  }
+}

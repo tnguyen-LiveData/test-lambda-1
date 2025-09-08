@@ -1,0 +1,103 @@
+@startuml test-lambda-1
+
+title AWS Resources of TestLambda1Lambda Deployment
+
+!$AWS_DARK = true
+
+!include <C4/C4_Container>
+!define AWSPuml https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v18.0/dist
+!include AWSPuml/AWSCommon.puml
+
+HIDE_STEREOTYPE()
+
+UpdateBoundaryStyle($bgColor=$AWS_BG_COLOR, $fontColor=$AWS_FG_COLOR, $borderColor=$AWS_COLOR_GRAY)
+UpdateElementStyle("container", $AWS_BG_COLOR, $AWS_FG_COLOR, $AWS_FG_COLOR)
+UpdateElementStyle("person", $AWS_BG_COLOR, $AWS_FG_COLOR, $AWS_FG_COLOR)
+
+' Tag-based element formatting
+!procedure $AddEltTag($category, $icon)
+!$tagborder = $AWSColor($category)
+!if %variable_exists("$AWS_DARK") && ($AWS_DARK == true) && ($category == "General")
+!$tagimgext = '_Dark.png'
+!$tagborder = $AWS_FG_COLOR
+!else
+!$tagimgext = '.png'
+!endif
+!$tagimg = 'img:' + AWSPuml + '/' + $category + '/' + $icon + $tagimgext
+AddElementTag("$icon", $fontColor=$AWS_FG_COLOR, $borderColor=$tagborder, $bgColor=$AWS_BG_COLOR, $sprite=$tagimg{scale=1.0}, $legendSprite=$tagimg{scale=1.0})
+!endprocedure
+
+' Add tags for elements
+$AddEltTag("General", "Internet")
+$AddEltTag("Compute", "LambdaLambdaFunction")
+$AddEltTag("NetworkingContentDelivery", "VPCInternetGateway")
+$AddEltTag("NetworkingContentDelivery", "VPCEndpoints")
+$AddEltTag("Storage", "SimpleStorageServiceBucket")
+$AddEltTag("Database", "AuroraPostgreSQLInstance")
+$AddEltTag("Compute", "EC2")
+$AddEltTag("ManagementGovernance", "CloudWatchLogs")
+$AddEltTag("ManagementGovernance", "ManagementConsole")
+$AddEltTag("ManagementGovernance", "SystemsManager")
+$AddEltTag("ManagementGovernance", "SystemsManagerSessionManager")
+$AddEltTag("General", "Client")
+$AddEltTag("SecurityIdentityCompliance", "Cognito")
+$AddEltTag("NetworkingContentDelivery", "ElasticLoadBalancingApplicationLoadBalancer")
+$AddEltTag("Database", "DynamoDBTable")
+$AddEltTag("ApplicationIntegration", "SimpleNotificationServiceTopic")
+$AddEltTag("SecurityIdentityCompliance", "SecretsManager")
+$AddEltTag("NetworkingContentDelivery", "VPCFlowLogs")
+$AddEltTag("ApplicationIntegration", "SimpleQueueServiceQueue")
+
+' Define User and tools
+System_Boundary(office, "Office") {
+  Person(user, "User", "Uses pgAdmin")
+  Container(webapp, "Web App", "BFF Auth", $tags="ManagementConsole")
+}
+
+' Define AWS Resources
+System_Boundary(aws, "AWS") {
+  Container(third_party_api, "3rd Party API", "Client Secret Auth", $tags="LambdaLambdaFunction")
+  Container(alb, "ALB", "Application Load Balancer", $tags="ElasticLoadBalancingApplicationLoadBalancer")
+  Person(user, "User")
+
+
+  System_Boundary(vpc, "VPC") {
+    System_Boundary(subnet_with_egress, "PRIVATE_WITH_EGRESS Subnet") {
+      Container(lambda_bff, "BFF Lambda", "BFF Front End Authentication", $tags="LambdaLambdaFunction")
+      Container(lambda, "Test Lambda 1 Lambda FastAPI", "Frontend/Backend API", $tags="LambdaLambdaFunction")
+      Container(egress_gw, "Egress-Only Gateway", "IPv6 Egress", $tags="VPCInternetGateway")
+      Rel(lambda, egress_gw, "Validates Access Token (IPv6)")
+    }
+
+    Container(vpcg_ddb, "VPC Gateway Endpoint - DynamoDB", "", $tags="VPCEndpoints")
+    Container(vpcg_s3, "VPC Gateway Endpoint - S3", "", $tags="VPCEndpoints")
+    Rel(lambda, vpcg_ddb, "Uses DynamoDB Session Table")
+    Rel(lambda, vpcg_s3, "Uses S3")
+  }
+
+  System_Boundary(external_services, "Services") {
+  Container_Ext(cognito, "Cognito", "Token Validation (IPv6)", $tags="Cognito")
+  Container_Ext(clw, "CloudWatchLogs", "", $tags="CloudWatchLogs")
+  Container_Ext(ddb, "DynamoDB", "Bff Auth Session Table", $tags="DynamoDBTable")
+  Container_Ext(s3_bucket, "S3 Bucket", "Config Data", $tags="SimpleStorageServiceBucket")
+
+  Rel(lambda, clw, "Lambda Logs to CloudWatch")
+  Rel(vpcg_ddb, ddb, "Accesses Bff Auth Session Table")
+  Rel_D(vpcg_s3, s3_bucket, "Lambda Access S3 over AWS network")
+  Rel(s3_bucket, lambda, "LogConfig, AuthConfig")
+  Rel(egress_gw, cognito, "Access Cognito Service over Public Internet")
+
+  Rel(alb, lambda, "Listener Target Rule")
+  Rel(third_party_api, alb, "Backend scope-based access")
+  Rel(user, webapp, "")
+  Rel(webapp, alb, "Frontend role-based access")
+  }
+}
+
+Lay_R(alb, third_party_api)
+Lay_D(alb, vpc)
+Lay_D(vpc, external_services)
+
+' version functions used in e.g. footer
+footer PlantUML v. %version() and C4-PlantUML v. C4Version()
+@enduml

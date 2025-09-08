@@ -1,0 +1,41 @@
+{
+    "${alb_app_path}/docs": {
+        "Content-Security-Policy": {
+            "base-uri": [
+                "'none'"
+            ],
+            "connect-src": [
+                "'self'",
+                "cognito-idp.${region}.amazonaws.com",
+                "${token_endpoint}"
+            ],
+            "img-src": [
+                "'self'",
+                "data:",
+                "fastapi.tiangolo.com/img/favicon.png"
+            ],
+            "object-src": [
+                "'none'"
+            ],
+            "script-src": [
+                "'self'",
+                "https://cdn.jsdelivr.net",
+                "'unsafe-inline'"
+            ],
+            "script-src-elem": [
+                "'self'",
+                "https://cdn.jsdelivr.net",
+                "'unsafe-inline'"
+            ],
+            "style-src": [
+                "'self'",
+                "https://cdn.jsdelivr.net",
+                "'nonce-${nonce}'"
+            ]
+        },
+        "Cross-Origin-Embedder-Policy": "unsafe-none",
+        "Cross-Origin-Opener-Policy": "unsafe-none",
+        "Cross-Origin-Resource-Policy": "same-site",
+        "X-Frame-Options": "sameorigin"
+    }
+}

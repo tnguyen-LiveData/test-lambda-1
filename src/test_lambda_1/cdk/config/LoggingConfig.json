@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "incremental": true,
+    "loggers": {
+        "test_lambda_1": {
+            "level": "NOTSET"
+        },
+        "test_lambda_1.routes": {
+            "level": "DEBUG"
+        },
+        "test_lambda_1.routes.misc": {
+            "level": "DEBUG"
+        },
+        "test_lambda_1.routes.protected": {
+            "level": "DEBUG"
+        }
+    }
+}
